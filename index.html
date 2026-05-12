@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#667eea">
+    <meta name="description" content="Beautiful weather app with real-time updates and animations">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Weather App">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text x='50' y='75' font-size='80' text-anchor='middle'>🌤️</text></svg>">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'><rect width='180' height='180' rx='40' ry='40' fill='%23667eea'/><text x='90' y='120' font-size='90' text-anchor='middle'>🌤️</text></svg>">
+    <title>seerat Weather App</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(-45deg, #667eea, #764ba2, #f093fb, #667eea);
+            background-size: 400% 400%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            min-height: 100vh;
+            overflow: hidden;
+            animation: gradientShift 8s ease infinite;
+            position: relative;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%;
+            right: -10%;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(255,255,255,0.15) 0%, transparent 70%);
+            border-radius: 50%;
+            animation: float 8s ease-in-out infinite, pulse 4s ease-in-out infinite;
+            z-index: 0;
+            box-shadow: 0 0 80px rgba(240, 147, 251, 0.3);
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            bottom: -30%;
+            left: -5%;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(102, 126, 234, 0.2) 0%, transparent 70%);
+            border-radius: 50%;
+            animation: float 10s ease-in-out infinite reverse, pulse2 5s ease-in-out infinite;
+            z-index: 0;
+            box-shadow: 0 0 60px rgba(102, 126, 234, 0.4);
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) translateX(0px); }
+            25% { transform: translateY(-30px) translateX(15px); }
+            50% { transform: translateY(-50px) translateX(-20px); }
+            75% { transform: translateY(-20px) translateX(25px); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.2); opacity: 0.8; }
+        }
+
+        @keyframes pulse2 {
+            0%, 100% { transform: scale(1); opacity: 0.4; }
+            50% { transform: scale(1.15); opacity: 0.7; }
+        }
+
+        /* Rain Animation */
+        .rain {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .raindrop {
+            position: absolute;
+            bottom: 100%;
+            width: 2px;
+            height: 10px;
+            background: linear-gradient(to bottom, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0));
+            opacity: 0.7;
+            animation: fall linear infinite;
+            box-shadow: 0 0 5px rgba(255, 255, 255, 0.5);
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(100vh);
+            }
+        }
+
+        /* Different speed rain drops */
+        .raindrop:nth-child(1) { left: 10%; animation-duration: 2.5s; animation-delay: 0s; }
+        .raindrop:nth-child(2) { left: 20%; animation-duration: 2.8s; animation-delay: 0.3s; }
+        .raindrop:nth-child(3) { left: 30%; animation-duration: 2.2s; animation-delay: 0.6s; }
+        .raindrop:nth-child(4) { left: 40%; animation-duration: 3s; animation-delay: 0.9s; }
+        .raindrop:nth-child(5) { left: 50%; animation-duration: 2.4s; animation-delay: 1.2s; }
+        .raindrop:nth-child(6) { left: 60%; animation-duration: 2.6s; animation-delay: 1.5s; }
+        .raindrop:nth-child(7) { left: 70%; animation-duration: 2.3s; animation-delay: 1.8s; }
+        .raindrop:nth-child(8) { left: 80%; animation-duration: 2.9s; animation-delay: 2.1s; }
+        .raindrop:nth-child(9) { left: 90%; animation-duration: 2.5s; animation-delay: 2.4s; }
+        .raindrop:nth-child(10) { left: 5%; animation-duration: 2.7s; animation-delay: 2.7s; }
+        .raindrop:nth-child(11) { left: 25%; animation-duration: 2.4s; animation-delay: 3s; }
+        .raindrop:nth-child(12) { left: 35%; animation-duration: 2.8s; animation-delay: 3.3s; }
+        .raindrop:nth-child(13) { left: 45%; animation-duration: 2.6s; animation-delay: 3.6s; }
+        .raindrop:nth-child(14) { left: 55%; animation-duration: 2.5s; animation-delay: 3.9s; }
+        .raindrop:nth-child(15) { left: 65%; animation-duration: 2.7s; animation-delay: 4.2s; }
+        .raindrop:nth-child(16) { left: 75%; animation-duration: 2.3s; animation-delay: 4.5s; }
+        .raindrop:nth-child(17) { left: 85%; animation-duration: 2.9s; animation-delay: 4.8s; }
+        .raindrop:nth-child(18) { left: 15%; animation-duration: 2.6s; animation-delay: 5.1s; }
+        .raindrop:nth-child(19) { left: 42%; animation-duration: 2.4s; animation-delay: 5.4s; }
+        .raindrop:nth-child(20) { left: 72%; animation-duration: 2.8s; animation-delay: 5.7s; }
+
+        /* Additional floating orbs */
+        body::before {
+            box-shadow: 
+                0 0 80px rgba(240, 147, 251, 0.3),
+                -200px -300px 60px rgba(156, 39, 176, 0.15),
+                400px 300px 80px rgba(102, 126, 234, 0.2);
+        }
+
+        /* Weather-specific animations */
+        .weather-effects {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+            pointer-events: none;
+            overflow: hidden;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .weather-effects.active {
+            opacity: 1;
+        }
+
+        /* Heavy Rain */
+        .heavy-rain {
+            position: absolute;
+            width: 2px;
+            height: 8px;
+            background: linear-gradient(to bottom, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.2));
+            animation: heavyFall linear infinite;
+            box-shadow: 0 0 3px rgba(255, 255, 255, 0.8);
+        }
+
+        @keyframes heavyFall {
+            to {
+                transform: translateY(100vh);
+            }
+        }
+
+        .heavy-rain:nth-child(1) { left: 5%; animation-duration: 1.5s; animation-delay: 0s; }
+        .heavy-rain:nth-child(2) { left: 15%; animation-duration: 1.7s; animation-delay: 0.1s; }
+        .heavy-rain:nth-child(3) { left: 25%; animation-duration: 1.4s; animation-delay: 0.2s; }
+        .heavy-rain:nth-child(4) { left: 35%; animation-duration: 1.6s; animation-delay: 0.3s; }
+        .heavy-rain:nth-child(5) { left: 45%; animation-duration: 1.5s; animation-delay: 0.4s; }
+        .heavy-rain:nth-child(6) { left: 55%; animation-duration: 1.8s; animation-delay: 0.5s; }
+        .heavy-rain:nth-child(7) { left: 65%; animation-duration: 1.4s; animation-delay: 0.6s; }
+        .heavy-rain:nth-child(8) { left: 75%; animation-duration: 1.6s; animation-delay: 0.7s; }
+        .heavy-rain:nth-child(9) { left: 85%; animation-duration: 1.5s; animation-delay: 0.8s; }
+        .heavy-rain:nth-child(10) { left: 95%; animation-duration: 1.7s; animation-delay: 0.9s; }
+
+        /* Snow */
+        .snowflake {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: white;
+            border-radius: 50%;
+            opacity: 0.8;
+            animation: snowFall linear infinite;
+            box-shadow: 0 0 8px rgba(255, 255, 255, 0.9);
+        }
+
+        @keyframes snowFall {
+            to {
+                transform: translateY(100vh) translateX(50px);
+                opacity: 0;
+            }
+        }
+
+        .snowflake:nth-child(1) { left: 10%; animation-duration: 8s; animation-delay: 0s; }
+        .snowflake:nth-child(2) { left: 20%; animation-duration: 10s; animation-delay: 1s; }
+        .snowflake:nth-child(3) { left: 30%; animation-duration: 9s; animation-delay: 2s; }
+        .snowflake:nth-child(4) { left: 40%; animation-duration: 11s; animation-delay: 0.5s; }
+        .snowflake:nth-child(5) { left: 50%; animation-duration: 8.5s; animation-delay: 1.5s; }
+        .snowflake:nth-child(6) { left: 60%; animation-duration: 9.5s; animation-delay: 2.5s; }
+        .snowflake:nth-child(7) { left: 70%; animation-duration: 10.5s; animation-delay: 0.2s; }
+        .snowflake:nth-child(8) { left: 80%; animation-duration: 9s; animation-delay: 1.8s; }
+
+        /* Sun rays */
+        .sun-rays {
+            position: fixed;
+            top: 20%;
+            right: 10%;
+            width: 200px;
+            height: 200px;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .sun-rays.active {
+            opacity: 0.3;
+        }
+
+        .ray {
+            position: absolute;
+            width: 3px;
+            height: 80px;
+            background: linear-gradient(to right, transparent, rgba(255, 200, 0, 0.8), transparent);
+            left: 50%;
+            top: 50%;
+            transform-origin: center -80px;
+            animation: sunRay 3s ease-in-out infinite;
+        }
+
+        @keyframes sunRay {
+            0%, 100% { opacity: 0.2; }
+            50% { opacity: 0.8; }
+        }
+
+        .ray:nth-child(1) { transform: rotate(0deg); animation-delay: 0s; }
+        .ray:nth-child(2) { transform: rotate(45deg); animation-delay: 0.2s; }
+        .ray:nth-child(3) { transform: rotate(90deg); animation-delay: 0.4s; }
+        .ray:nth-child(4) { transform: rotate(135deg); animation-delay: 0.6s; }
+        .ray:nth-child(5) { transform: rotate(180deg); animation-delay: 0.8s; }
+        .ray:nth-child(6) { transform: rotate(225deg); animation-delay: 1s; }
+        .ray:nth-child(7) { transform: rotate(270deg); animation-delay: 1.2s; }
+        .ray:nth-child(8) { transform: rotate(315deg); animation-delay: 1.4s; }
+
+        /* Storm/Lightning */
+        .lightning-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .lightning {
+            position: absolute;
+            width: 3px;
+            height: 200px;
+            background: linear-gradient(to bottom, transparent, rgba(255, 255, 255, 0.8), rgba(255, 255, 200, 0.6), transparent);
+            left: 30%;
+            top: -100px;
+            opacity: 0;
+        }
+
+        @keyframes lightning-flash {
+            0%, 10% { opacity: 0; }
+            11%, 15% { opacity: 1; }
+            16%, 100% { opacity: 0; }
+        }
+
+        .lightning.active {
+            animation: lightning-flash 4s ease-in infinite;
+        }
+
+        .weather-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 50px 40px;
+            border-radius: 25px;
+            box-shadow: 0 25px 70px rgba(0, 0, 0, 0.25);
+            text-align: center;
+            width: 100%;
+            max-width: 500px;
+            animation: slideIn 0.8s ease-out;
+            position: relative;
+            z-index: 10;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h2 {
+            margin-bottom: 15px;
+            font-size: 42px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+
+        .subtitle {
+            font-size: 14px;
+            color: #999;
+            margin-bottom: 35px;
+            font-weight: 500;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .welcome-message {
+            display: none;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .welcome-message.show {
+            display: block;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .welcome-icon {
+            font-size: 60px;
+            margin-bottom: 15px;
+            animation: bounce 2s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .welcome-text {
+            font-size: 18px;
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .welcome-desc {
+            font-size: 13px;
+            color: #888;
+            line-height: 1.6;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        input {
+            flex: 1;
+            padding: 14px 18px;
+            border-radius: 12px;
+            border: 2px solid #e5e5e5;
+            font-size: 16px;
+            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            background: #f9f9f9;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.15);
+            background: white;
+        }
+
+        input::placeholder {
+            color: #bbb;
+        }
+
+        button {
+            padding: 14px 32px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 16px;
+            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.35);
+            position: relative;
+            overflow: hidden;
+        }
+
+        button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.2);
+            transition: left 0.3s ease;
+        }
+
+        button:hover::before {
+            left: 100%;
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(102, 126, 234, 0.45);
+        }
+
+        button:active {
+            transform: translateY(-1px);
+        }
+
+        button:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        .result {
+            margin-top: 30px;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        .weather-info {
+            background: linear-gradient(135deg, #f5f7ff 0%, #f0f4ff 100%);
+            padding: 25px;
+            border-radius: 15px;
+            margin-top: 20px;
+            border-left: 5px solid #667eea;
+        }
+
+        .city-name {
+            font-size: 26px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .weather-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .weather-item {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .weather-item-label {
+            font-size: 12px;
+            color: #999;
+            text-transform: uppercase;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .weather-item-value {
+            font-size: 18px;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .weather-icon {
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+
+        .error-message {
+            color: #e74c3c;
+            background: #fadbd8;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+            border-left: 5px solid #e74c3c;
+            font-weight: 500;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(102, 126, 234, 0.3);
+            border-radius: 50%;
+            border-top-color: #667eea;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="rain" id="rain">
+    <div class="raindrop"></div>
+    <div class="raindrop"></div>
+    <div class="raindrop"></div>
+    <div class="raindrop"></div>
+    <div class="raindrop"></div>
+    <div class="raindrop"></div>
+    <div class="raindrop"></div>
+    <div class="raindrop"></div>
+    <div class="raindrop"></div>
+    <div class="raindrop"></div>
+    <div class="raindrop"></div>
+    <div class="raindrop"></div>
+    <div class="raindrop"></div>
+    <div class="raindrop"></div>
+    <div class="raindrop"></div>
+    <div class="raindrop"></div>
+    <div class="raindrop"></div>
+    <div class="raindrop"></div>
+    <div class="raindrop"></div>
+    <div class="raindrop"></div>
+</div>
+
+<!-- Weather Effects -->
+<div class="weather-effects" id="heavyRainEffect">
+    <div class="heavy-rain"></div>
+    <div class="heavy-rain"></div>
+    <div class="heavy-rain"></div>
+    <div class="heavy-rain"></div>
+    <div class="heavy-rain"></div>
+    <div class="heavy-rain"></div>
+    <div class="heavy-rain"></div>
+    <div class="heavy-rain"></div>
+    <div class="heavy-rain"></div>
+    <div class="heavy-rain"></div>
+</div>
+
+<div class="weather-effects" id="snowEffect">
+    <div class="snowflake"></div>
+    <div class="snowflake"></div>
+    <div class="snowflake"></div>
+    <div class="snowflake"></div>
+    <div class="snowflake"></div>
+    <div class="snowflake"></div>
+    <div class="snowflake"></div>
+    <div class="snowflake"></div>
+</div>
+
+<div class="sun-rays" id="sunRays">
+    <div class="ray"></div>
+    <div class="ray"></div>
+    <div class="ray"></div>
+    <div class="ray"></div>
+    <div class="ray"></div>
+    <div class="ray"></div>
+    <div class="ray"></div>
+    <div class="ray"></div>
+</div>
+
+<div class="lightning-container" id="stormEffect">
+    <div class="lightning active"></div>
+</div>
+
+<div class="weather-container">
+    <h2>🌤️ Weather</h2>
+    <div class="subtitle">Get Weather Instantly</div>
+    
+    <div class="welcome-message show" id="welcomeMessage">
+        <div class="welcome-icon">🌍</div>
+        <div class="welcome-text">Welcome to Weather App</div>
+        <div class="welcome-desc">Search for any city to check the current weather, temperature, humidity, wind speed and more!</div>
+    </div>
+
+    <div class="input-group">
+        <input type="text" id="locationInput" placeholder="Enter city name...">
+        <button onclick="getWeather()" id="searchBtn">Search</button>
+    </div>
+
+    <div class="result" id="weatherResult"></div>
+</div>
+
+<script>
+    const weatherEmojis = {
+        'Sunny': '☀️',
+        'Clear': '🌙',
+        'Cloudy': '☁️',
+        'Overcast': '☁️',
+        'Mist': '🌫️',
+        'Patchy rain nearby': '🌧️',
+        'Light rain': '🌧️',
+        'Moderate rain': '🌧️',
+        'Heavy rain': '⛈️',
+        'Thunderstorm': '⛈️',
+        'Sleet': '🌨️',
+        'Snow': '❄️',
+        'Blizzard': '❄️',
+    };
+
+    function getWeatherEmoji(condition) {
+        for (let key in weatherEmojis) {
+            if (condition.includes(key)) {
+                return weatherEmojis[key];
+            }
+        }
+        return '🌤️';
+    }
+
+    function triggerWeatherAnimation(condition) {
+        // Reset all animations
+        document.getElementById("heavyRainEffect").classList.remove("active");
+        document.getElementById("snowEffect").classList.remove("active");
+        document.getElementById("sunRays").classList.remove("active");
+        document.getElementById("stormEffect").classList.remove("active");
+
+        // Trigger appropriate animation based on condition
+        const conditionLower = condition.toLowerCase();
+
+        if (conditionLower.includes('thunder') || conditionLower.includes('storm')) {
+            document.getElementById("stormEffect").classList.add("active");
+        } else if (conditionLower.includes('heavy rain') || conditionLower.includes('moderate rain')) {
+            document.getElementById("heavyRainEffect").classList.add("active");
+        } else if (conditionLower.includes('snow') || conditionLower.includes('blizzard') || conditionLower.includes('sleet')) {
+            document.getElementById("snowEffect").classList.add("active");
+        } else if (conditionLower.includes('sunny') || conditionLower.includes('clear')) {
+            document.getElementById("sunRays").classList.add("active");
+        }
+    }
+
+    async function getWeather() {
+        const location = document.getElementById("locationInput").value;
+        const apiKey = "c15f8ef3e40a4a7db83180022262602";
+        const btn = document.getElementById("searchBtn");
+        const welcomeMsg = document.getElementById("welcomeMessage");
+        
+        if (location === "") {
+            alert("Please enter a city name.");
+            return;
+        }
+
+        welcomeMsg.classList.remove("show");
+        btn.disabled = true;
+        btn.innerHTML = '<div class="loading" style="margin: 0 auto;"></div>';
+        
+        const url = `http://api.weatherapi.com/v1/current.json?key=${apiKey}&q=${location}&aqi=yes`;
+
+        try {
+            const response = await fetch(url);
+            const data = await response.json();
+
+            if (data.error) {
+                document.getElementById("weatherResult").innerHTML = 
+                    `<div class="error-message">❌ ${data.error.message}</div>`;
+                btn.disabled = false;
+                btn.innerHTML = 'Search';
+                return;
+            }
+
+            const tempC = data.current.temp_c;
+            const tempF = data.current.temp_f;
+            const condition = data.current.condition.text;
+            const cityName = data.location.name;
+            const country = data.location.country;
+            const humidity = data.current.humidity;
+            const windKph = data.current.wind_kph;
+            const feelsLike = data.current.feelslike_c;
+            const pressure = data.current.pressure_mb;
+            const uvIndex = data.current.uv;
+            const visibility = data.current.vis_km;
+            const emoji = getWeatherEmoji(condition);
+
+            document.getElementById("weatherResult").innerHTML = `
+                <div class="weather-info">
+                    <div class="weather-icon">${emoji}</div>
+                    <div class="city-name">${cityName}, ${country}</div>
+                    <p style="font-size: 18px; color: #667eea; margin-bottom: 20px; font-weight: 600;">${condition}</p>
+                    
+                    <div class="weather-grid">
+                        <div class="weather-item">
+                            <div class="weather-item-label">Temperature</div>
+                            <div class="weather-item-value">${tempC}°C</div>
+                            <div style="font-size: 12px; color: #999;">${tempF}°F</div>
+                        </div>
+                        <div class="weather-item">
+                            <div class="weather-item-label">Feels Like</div>
+                            <div class="weather-item-value">${feelsLike}°C</div>
+                        </div>
+                        <div class="weather-item">
+                            <div class="weather-item-label">Humidity</div>
+                            <div class="weather-item-value">${humidity}%</div>
+                        </div>
+                        <div class="weather-item">
+                            <div class="weather-item-label">Wind Speed</div>
+                            <div class="weather-item-value">${windKph} km/h</div>
+                        </div>
+                        <div class="weather-item">
+                            <div class="weather-item-label">Visibility</div>
+                            <div class="weather-item-value">${visibility} km</div>
+                        </div>
+                        <div class="weather-item">
+                            <div class="weather-item-label">Pressure</div>
+                            <div class="weather-item-value">${pressure} mb</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // Trigger weather animation
+            triggerWeatherAnimation(condition);
+            
+            btn.disabled = false;
+            btn.innerHTML = 'Search';
+        } catch (error) {
+            document.getElementById("weatherResult").innerHTML = 
+                `<div class="error-message">❌ Failed to fetch weather data. Please try again.</div>`;
+            btn.disabled = false;
+            btn.innerHTML = 'Search';
+        }
+    }
+
+    // Allow Enter key to search
+    document.addEventListener('keypress', function(event) {
+        if (event.key === 'Enter') {
+            getWeather();
+        }
+    });
+
+    // Register Service Worker for offline support
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('service-worker.js')
+            .then(registration => {
+                console.log('Service Worker registered successfully:', registration);
+            })
+            .catch(error => {
+                console.log('Service Worker registration failed:', error);
+            });
+    }
+</script>
+
+</body>
+</html>
